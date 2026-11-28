@@ -48,8 +48,8 @@ namespace Assets.Scripts.Classes
         public static byte IsAttackedByBishops(in PieceInfo king, in PieceInfo bishop, in Span<PieceInfo> pieces)
         {
             var size = pieces.Length;
+            byte found = 0;
             if (size == 0) return 0;
-            byte count = 0;
             var kingPos = king.Position;
             var bishopPos = bishop.Position;
             var diagonal = Math.Abs(kingPos.x - bishopPos.x) - Math.Abs(kingPos.y - bishopPos.y);
@@ -57,57 +57,56 @@ namespace Assets.Scripts.Classes
             {
                 if (bishopPos.x - kingPos.x == bishopPos.y - kingPos.y) // bishop is in top right of the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i = 0; i < size; i++)
                     {
                         var piece = pieces[i];
                          if(piece.Position==kingPos)continue;
                         var x = piece.Position.x;
                         var y = piece.Position.y;
-                        if (piece.Color == king.Color) // found a friendly piece
+                        if (piece.Color != king.Color) continue; // found a friendly piece
+                        if (x - kingPos.x != y - kingPos.y) continue; // the friendly piece is on the same diagonal as the king
+                        if (x > kingPos.x && x < bishopPos.x && y > kingPos.y && y < bishopPos.y) // it is between the king and the bishop
                         {
-                            if (x - kingPos.x ==
-                                y - kingPos.y) // the friendly piece is on the same diagonal as the king
-                            {
-                                if (x > kingPos.x && x < bishopPos.x && y > kingPos.y &&
-                                    y < bishopPos.y) // it is between the king and the bishop
-                                {
-                                    break;
-                                }
-                            }
+                            found++;
+                            break;
+                        }
+                        if (x < kingPos.x && x > bishopPos.x && y < kingPos.y &&
+                            y > bishopPos.y) // it is between the king and the bishop
+                        {
+                            found++;
+                            break;
                         }
                     }
-
-                    count++;
                 }
 
                 if (bishopPos.x - kingPos.x == kingPos.y - bishopPos.y) // bishop is in down right of the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i = 0; i < size; i++)
                     {
                         var piece = pieces[i];
                          if(piece.Position==kingPos)continue;
                         var x = piece.Position.x;
                         var y = piece.Position.y;
-                        if (piece.Color == king.Color) // found a friendly piece
+                        if (piece.Color != king.Color) continue; // found a friendly piece
+                        if (x - kingPos.x != kingPos.y - y) continue; // the friendly piece is on the same diagonal as the king
+                        if (x > kingPos.x && x < bishopPos.x && y < kingPos.y &&
+                            y > bishopPos.y) // it is between the king and the bishop
                         {
-                            if (x - kingPos.x ==
-                                kingPos.y - y) // the friendly piece is on the same diagonal as the king
-                            {
-                                if (x > kingPos.x && x < bishopPos.x && y < kingPos.y &&
-                                    y > bishopPos.y) // it is between the king and the bishop
-                                {
-                                    break;
-                                }
-                            }
+                            found++;
+                            break;
+                        }
+                        if (x < kingPos.x && x > bishopPos.x && y > kingPos.y &&
+                            y < bishopPos.y) // it is between the king and the bishop
+                        {
+                            found++;
+                            break;
                         }
                     }
-
-                    count++;
                 }
 
-                if (kingPos.x - bishopPos.x == kingPos.y - bishopPos.y) // bishop is in down left of the king
+                /*if (kingPos.x - bishopPos.x == kingPos.y - bishopPos.y) // bishop is in down left of the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i = 0; i < size; i++)
                     {
                         var piece = pieces[i];
                          if(piece.Position==kingPos)continue;
@@ -128,35 +127,30 @@ namespace Assets.Scripts.Classes
                     }
 
                     count++;
-                }
+                }*/
 
-                if (kingPos.x - bishopPos.x == bishopPos.y - kingPos.y) // bishop is in top right of the king
+                /*if (kingPos.x - bishopPos.x == bishopPos.y - kingPos.y) // bishop is in top right of the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i = 0; i < size; i++)
                     {
                         var piece = pieces[i];
                          if(piece.Position==kingPos)continue;
                         var x = piece.Position.x;
                         var y = piece.Position.y;
-                        if (piece.Color == king.Color) // found a friendly piece
+                        if (piece.Color != king.Color) continue; // found a friendly piece
+                        if (kingPos.x - x != y - kingPos.y) continue; // the friendly piece is on the same diagonal as the king
+                        if (x < kingPos.x && x > bishopPos.x && y > kingPos.y &&
+                            y < bishopPos.y) // it is between the king and the bishop
                         {
-                            if (kingPos.x - x ==
-                                y - kingPos.y) // the friendly piece is on the same diagonal as the king
-                            {
-                                if (x < kingPos.x && x > bishopPos.x && y > kingPos.y &&
-                                    y < bishopPos.y) // it is between the king and the bishop
-                                {
-                                    break;
-                                }
-                            }
+                            break;
                         }
                     }
 
                     count++;
-                }
+                }*/
             }
 
-            return count;
+            return found == 0 ? (byte)1 : (byte)0;
         }
 
         public static byte IsAttackedByQueens(in PieceInfo kingPos, in PieceInfo queenPos, Span<PieceInfo> pieces)
@@ -190,7 +184,7 @@ namespace Assets.Scripts.Classes
         {
             var size = pieces.Length;
             if (size == 0) return 0;
-            byte count = 0;
+            byte found = 0; // if a friendly piece was found we increment
             var kingPos = king.Position;
             var rookPos = rook.Position;
             if (kingPos.x == rookPos.x)
@@ -200,32 +194,38 @@ namespace Assets.Scripts.Classes
                 var rookY = rook.Position.y;
                 if (kingY > rookY) // if the rook is behind the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i=0; i < size; i++)
                     {
+                        
                         var piece = pieces[i];
+                        if (piece.Position == kingPos || piece.Position == rookPos) continue;
                         if (piece.Color == king.Color && (piece.Position.x == rookPos.x && piece.Position.y < kingY &&
                                                           piece.Position.y > rookY))
                         {
+                            found++;
                             break; //if we found a friendly piece that covering the king from behind , a piece that sits between the king and the rook}
                         }
                     }
 
-                    count++;
+                    
                 }
 
                 if (kingY < rookY) // if the rook is in front of the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i=0; i < size; i++)
                     {
                         var piece = pieces[i];
+                        if (piece.Position == kingPos || piece.Position == rookPos) continue;
+
                         if (piece.Color == king.Color && (piece.Position.x == rookPos.x &&
                                                           piece.Position.y > kingY && piece.Position.y < rookY))
                         {
+                            found++;
                             break; //if we found a friendly piece that covering the king from the front , a piece that sits between the king and the rook}
                         }
                     }
 
-                    count++;
+                    
                 }
             }
             if (kingPos.y == rookPos.y)
@@ -235,35 +235,40 @@ namespace Assets.Scripts.Classes
                 var rookX = rook.Position.x;
                 if (kingX > rookX) // if the rook is in the left of the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i=0; i < size; i++)
                     {
                         var piece = pieces[i];
+                        if (piece.Position == kingPos || piece.Position == rookPos) continue;
                         if (piece.Color == king.Color && (piece.Position.y == rookPos.y && piece.Position.x > kingX &&
                                                           piece.Position.x < rookX))
                         {
+                            found++;
                             break; //if we found a friendly piece that covering the king from left , a piece that sits between the king and the rook}
                         }
                     }
 
-                    count++;
+                    
                 }
 
                 if (kingX < rookX) // if the rook is in the right of the king
                 {
-                    for (byte i = 1; i < size; i++)
+                    for (byte i=0; i < size; i++)
                     {
                         var piece = pieces[i];
+                        if (piece.Position == kingPos || piece.Position == rookPos) continue;
+
                         if (piece.Color == king.Color && (piece.Position.y == rookPos.y && piece.Position.x < kingX &&
                                                           piece.Position.x > rookX))
                         {
+                            found++;
                             break; //if we found a friendly piece that covering the king from right , a piece that sits between the king and the rook}
                         }
                     }
 
-                    count++;
+                    
                 }
             }
-            return count;
+            return found == 0 ? (byte)1 : (byte)0;
         }
     }
 }

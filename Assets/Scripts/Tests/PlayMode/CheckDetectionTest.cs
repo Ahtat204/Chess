@@ -62,7 +62,7 @@ namespace Assets.Scripts.Tests.PlayMode
             board[1] = king;    
             board[2] = bishop;
             var result=IsAttackedByBishops(king,bishop,board);
-            Assert.AreEqual(result,0);
+            Assert.AreEqual(0,result);
         }
     }
 }
